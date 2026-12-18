@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${vehicle.id != null} ? 'Редакция на ПС' : 'Ново превозно средство')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4" style="max-width: 720px;">
+    <div class="page-header">
+        <h1><i class="bi bi-truck-front"></i> <span th:text="${vehicle.id != null} ? 'Редакция на ПС' : 'Ново превозно средство'"></span></h1>
+        <a th:href="@{/vehicles}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${vehicle.id != null} ? @{/vehicles/{id}(id=${vehicle.id})} : @{/vehicles}"
+                  th:object="${vehicle}" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label">Регистрационен номер *</label>
+                    <input type="text" th:field="*{registrationNumber}" class="form-control" required maxlength="20" placeholder="напр. СА1234 АВ">
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Товароносимост (кг) *</label>
+                        <input type="number" step="0.1" min="0.1" th:field="*{maxWeightKg}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Обем (м³) *</label>
+                        <input type="number" step="0.1" min="0.1" th:field="*{maxVolumeM3}" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Разход на гориво (л/100 км) *</label>
+                        <input type="number" step="0.1" min="0.1" th:field="*{fuelConsumptionPer100Km}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Статус *</label>
+                        <select th:field="*{status}" class="form-select" required>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                    <a th:href="@{/vehicles}" class="btn btn-outline-secondary">Отказ</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Запази</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

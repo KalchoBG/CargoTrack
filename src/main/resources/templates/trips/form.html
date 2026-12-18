@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Нов курс')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4" style="max-width: 720px;">
+    <div class="page-header">
+        <h1><i class="bi bi-map"></i> Нов курс</h1>
+        <a th:href="@{/trips}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/trips}" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label">Превозно средство *</label>
+                    <select name="vehicleId" class="form-select" required>
+                        <option value="">-- изберете налично ПС --</option>
+                        <option th:each="v : ${vehicles}" th:value="${v.id}"
+                                th:text="${v.registrationNumber} + ' (' + ${v.maxWeightKg} + ' кг / ' + ${v.maxVolumeM3} + ' м³)'"></option>
+                    </select>
+                    <div class="form-text">Показани са само наличните превозни средства.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Шофьор *</label>
+                    <select name="driverId" class="form-select" required>
+                        <option value="">-- изберете свободен шофьор --</option>
+                        <option th:each="d : ${drivers}" th:value="${d.id}"
+                                th:text="${d.fullName} + ' (' + ${d.categories} + ')'"></option>
+                    </select>
+                    <div class="form-text">Показани са само свободните шофьори.</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Дата и час на тръгване *</label>
+                        <input type="datetime-local" name="departure" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Очаквано пристигане *</label>
+                        <input type="datetime-local" name="arrival" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Системата автоматично проверява дали шофьорът и превозното средство нямат
+                    застъпващ се активен курс в избрания период.
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a th:href="@{/trips}" class="btn btn-outline-secondary">Отказ</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Създай курс</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

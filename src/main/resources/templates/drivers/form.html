@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${driver.id != null} ? 'Редакция на шофьор' : 'Нов шофьор')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4" style="max-width: 720px;">
+    <div class="page-header">
+        <h1><i class="bi bi-person-badge"></i> <span th:text="${driver.id != null} ? 'Редакция на шофьор' : 'Нов шофьор'"></span></h1>
+        <a th:href="@{/drivers}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${driver.id != null} ? @{/drivers/{id}(id=${driver.id})} : @{/drivers}"
+                  th:object="${driver}" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label">Три имена *</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" required maxlength="150">
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Номер на шофьорска книжка *</label>
+                        <input type="text" th:field="*{licenseNumber}" class="form-control" required maxlength="30">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Категории</label>
+                        <input type="text" th:field="*{categories}" class="form-control" placeholder="напр. B, C, CE" maxlength="50">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Статус *</label>
+                    <select th:field="*{status}" class="form-select" required>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                    </select>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a th:href="@{/drivers}" class="btn btn-outline-secondary">Отказ</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Запази</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
