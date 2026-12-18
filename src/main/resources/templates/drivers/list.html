@@ -2,32 +2,32 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Шофьори')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container-fluid py-4">
+<main class="container-fluid px-4 py-4">
     <div class="page-header">
-        <h1><i class="bi bi-person-badge"></i> Шофьори</h1>
+        <h1><i class="bi bi-person-badge text-soft"></i> Шофьори</h1>
         <a th:href="@{/drivers/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Нов шофьор</a>
     </div>
 
-    <div class="card mb-3">
+    <div class="card mb-4">
         <div class="card-body">
             <form th:action="@{/drivers}" method="get" class="row g-2">
                 <div class="col-md-6">
                     <input type="text" name="q" class="form-control" placeholder="Търсене по име..." th:value="${q}">
                 </div>
-                <div class="col-md-auto">
-                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Търси</button>
-                    <a th:href="@{/drivers}" class="btn btn-outline-secondary">Изчисти</a>
+                <div class="col-md-auto d-flex gap-2">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Търси</button>
+                    <a th:href="@{/drivers}" class="btn btn-soft" title="Изчисти"><i class="bi bi-x-lg"></i></a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card">
+    <div class="card table-card">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                 <tr>
                     <th>ID</th>
@@ -41,24 +41,33 @@
                 <tbody>
                 <tr th:each="d : ${drivers}">
                     <td th:text="${d.id}"></td>
-                    <td class="fw-semibold" th:text="${d.fullName}"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-circle" th:text="${#strings.substring(d.fullName, 0, 1)}"></span>
+                            <span class="fw-bold text-navy" th:text="${d.fullName}"></span>
+                        </div>
+                    </td>
                     <td th:text="${d.licenseNumber}"></td>
                     <td th:text="${d.categories}"></td>
                     <td>
-                        <span class="badge badge-status"
-                              th:classappend="${d.status.name() == 'FREE'} ? 'bg-success' : (${d.status.name() == 'ON_TRIP'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                        <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(d.status.name())}"
                               th:text="${d.status.displayName}"></span>
                     </td>
-                    <td class="text-end">
-                        <a th:href="@{/drivers/{id}/edit(id=${d.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/drivers/{id}/edit(id=${d.id})}" class="btn btn-icon btn-outline-primary"><i class="bi bi-pencil"></i></a>
                         <form th:action="@{/drivers/{id}/delete(id=${d.id})}" method="post" class="d-inline"
                               onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този шофьор?')">
-                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-icon btn-outline-danger"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(drivers)}">
-                    <td colspan="6" class="text-center text-muted py-4">Няма намерени шофьори</td>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="bi bi-person-badge"></i>
+                            <div class="fw-bold">Няма намерени шофьори</div>
+                        </div>
+                    </td>
                 </tr>
                 </tbody>
             </table>

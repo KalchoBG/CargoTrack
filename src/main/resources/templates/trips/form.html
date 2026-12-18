@@ -2,13 +2,13 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Нов курс')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container py-4" style="max-width: 720px;">
+<main class="container-fluid px-4 py-4" style="max-width: 720px;">
     <div class="page-header">
         <h1><i class="bi bi-map"></i> Нов курс</h1>
-        <a th:href="@{/trips}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+        <a th:href="@{/trips}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Назад</a>
     </div>
 
     <div class="card">
@@ -53,7 +53,7 @@
                 </div>
 
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <a th:href="@{/trips}" class="btn btn-outline-secondary">Отказ</a>
+                    <a th:href="@{/trips}" class="btn btn-soft">Отказ</a>
                     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Създай курс</button>
                 </div>
             </form>

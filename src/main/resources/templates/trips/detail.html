@@ -2,109 +2,193 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Курс #' + ${trip.id})}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container-fluid py-4">
+<main class="container-fluid px-4 py-4">
+
+    <!-- ======== Page header ======== -->
     <div class="page-header">
-        <h1><i class="bi bi-map"></i> Курс #<span th:text="${trip.id}"></span></h1>
-        <a th:href="@{/trips}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <a th:href="@{/trips}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Към курсовете</a>
+            <div class="breadcrumb-soft">
+                <a th:href="@{/trips}">Курсове</a>
+                <span class="sep"><i class="bi bi-chevron-right" style="font-size: 0.8rem;"></i></span>
+                <span>Курс #<span th:text="${trip.id}"></span></span>
+            </div>
+            <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(trip.status.name())}"
+                  th:text="${trip.status.displayName}"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <form th:if="${trip.status.name() == 'PLANNED'}" th:action="@{/trips/{id}/cancel(id=${trip.id})}"
+                  method="post" onsubmit="return confirm('Отказване на курса? Заявките ще се върнат в статус Нова.')">
+                <button class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Откажи</button>
+            </form>
+            <form th:if="${trip.status.name() == 'PLANNED'}" th:action="@{/trips/{id}/start(id=${trip.id})}"
+                  method="post" onsubmit="return confirm('Стартиране на курса? Всички заявки ще преминат в статус В транзит.')">
+                <button class="btn btn-primary"><i class="bi bi-truck"></i> Стартирай курса</button>
+            </form>
+            <form th:if="${trip.status.name() == 'ACTIVE'}" th:action="@{/trips/{id}/complete(id=${trip.id})}"
+                  method="post" onsubmit="return confirm('Приключване на курса? Всички заявки ще преминат в статус Доставена.')">
+                <button class="btn btn-primary"><i class="bi bi-check-circle"></i> Приключи курса</button>
+            </form>
+        </div>
     </div>
 
-    <div class="row g-3">
-        <!-- Информация за курса -->
-        <div class="col-lg-4">
-            <div class="card mb-3">
-                <div class="card-header bg-white"><h5 class="mb-0">Информация</h5></div>
-                <div class="card-body">
-                    <table class="table table-borderless mb-0">
-                        <tr><th class="text-muted">Статус</th>
-                            <td><span class="badge badge-status"
-                                  th:classappend="${trip.status.name() == 'PLANNED'} ? 'bg-info' : (${trip.status.name() == 'ACTIVE'} ? 'bg-warning text-dark' : (${trip.status.name() == 'COMPLETED'} ? 'bg-success' : 'bg-danger'))"
-                                  th:text="${trip.status.displayName}"></span></td></tr>
-                        <tr><th class="text-muted">ПС</th><td th:text="${trip.vehicle.registrationNumber}"></td></tr>
-                        <tr><th class="text-muted">Шофьор</th><td th:text="${trip.driver.fullName}"></td></tr>
-                        <tr><th class="text-muted">Тръгване</th><td th:text="${#temporals.format(trip.departureDate, 'dd.MM.yyyy HH:mm')}"></td></tr>
-                        <tr><th class="text-muted">Пристигане</th><td th:text="${#temporals.format(trip.expectedArrival, 'dd.MM.yyyy HH:mm')}"></td></tr>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Натоварване -->
-            <div class="card mb-3">
-                <div class="card-header bg-white"><h5 class="mb-0">Натоварване</h5></div>
-                <div class="card-body">
-                    <label class="form-label">Тегло: <span th:text="${#numbers.formatDecimal(trip.totalWeightKg, 1, 1)} + ' / ' + ${trip.vehicle.maxWeightKg} + ' кг'"></span></label>
-                    <div class="progress mb-3">
-                        <div class="progress-bar" role="progressbar"
-                             th:style="'width: ' + ${#numbers.formatDecimal(trip.weightUtilizationPercent, 1, 0)} + '%'"
-                             th:classappend="${trip.weightUtilizationPercent > 90} ? 'bg-danger' : (${trip.weightUtilizationPercent > 70} ? 'bg-warning' : 'bg-success')"></div>
-                    </div>
-                    <label class="form-label">Обем: <span th:text="${#numbers.formatDecimal(trip.totalVolumeM3, 1, 2)} + ' / ' + ${trip.vehicle.maxVolumeM3} + ' м³'"></span></label>
-                    <div class="progress">
-                        <div class="progress-bar bg-info" role="progressbar"
-                             th:style="'width: ' + ${#numbers.formatDecimal(trip.volumeUtilizationPercent, 1, 0)} + '%'"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Действия -->
+    <div class="row g-4">
+        <!-- ======== Left column: Trip overview ======== -->
+        <div class="col-lg-5">
             <div class="card">
-                <div class="card-header bg-white"><h5 class="mb-0">Действия</h5></div>
-                <div class="card-body d-grid gap-2">
-                    <form th:if="${trip.status.name() == 'PLANNED'}" th:action="@{/trips/{id}/start(id=${trip.id})}" method="post"
-                          onsubmit="return confirm('Стартиране на курса? Всички заявки ще преминат в статус В транзит.')">
-                        <button class="btn btn-success w-100"><i class="bi bi-play-circle"></i> Стартирай курса</button>
-                    </form>
-                    <form th:if="${trip.status.name() == 'ACTIVE'}" th:action="@{/trips/{id}/complete(id=${trip.id})}" method="post"
-                          onsubmit="return confirm('Приключване на курса? Всички заявки ще преминат в статус Доставена.')">
-                        <button class="btn btn-primary w-100"><i class="bi bi-check-circle"></i> Приключи курса</button>
-                    </form>
-                    <form th:if="${trip.status.name() == 'PLANNED'}" th:action="@{/trips/{id}/cancel(id=${trip.id})}" method="post"
-                          onsubmit="return confirm('Отказване на курса? Заявките ще се върнат в статус Нова.')">
-                        <button class="btn btn-outline-danger w-100"><i class="bi bi-x-circle"></i> Откажи курса</button>
-                    </form>
+                <div class="card-body">
+                    <h5 class="mb-3">Преглед на курс #<span th:text="${trip.id}"></span></h5>
+
+                    <!-- Route visual -->
+                    <div class="route-visual mb-2">
+                        <div class="route-point">
+                            <span class="dot"></span>
+                            <small>Тръгване</small>
+                            <strong th:text="${#temporals.format(trip.departureDate, 'dd.MM.yyyy')}"></strong>
+                            <small th:text="${#temporals.format(trip.departureDate, 'HH:mm')}"></small>
+                        </div>
+                        <div class="route-line">
+                            <span class="truck-on-route"><i class="bi bi-truck"></i></span>
+                        </div>
+                        <div class="route-point">
+                            <span class="dot"></span>
+                            <small>Пристигане</small>
+                            <strong th:text="${#temporals.format(trip.expectedArrival, 'dd.MM.yyyy')}"></strong>
+                            <small th:text="${#temporals.format(trip.expectedArrival, 'HH:mm')}"></small>
+                        </div>
+                    </div>
+
+                    <!-- Driver & vehicle panel -->
+                    <div class="driver-panel my-3">
+                        <span class="avatar-circle lg" th:text="${#strings.substring(trip.driver.fullName, 0, 1)}"></span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold text-navy" th:text="${trip.driver.fullName}"></div>
+                            <div class="item-meta">
+                                <i class="bi bi-credit-card-2-front"></i>
+                                <span th:text="${trip.driver.licenseNumber}"></span>
+                                <span th:if="${trip.driver.categories != null and !trip.driver.categories.isEmpty()}">
+                                    · Кат. <span th:text="${trip.driver.categories}"></span>
+                                </span>
+                            </div>
+                            <div class="item-meta mt-1">
+                                <i class="bi bi-truck-front"></i>
+                                <span th:text="${trip.vehicle.registrationNumber}"></span>
+                            </div>
+                        </div>
+                        <svg class="truck-illustration d-none d-md-block" width="110" height="62" viewBox="0 0 110 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="6" y="18" width="52" height="26" rx="5" stroke="currentColor" stroke-width="2" fill="#EAF3FC"/>
+                            <path d="M58 44 V26 a5 5 0 0 1 5-5 h11 l13 13 v10 z" stroke="currentColor" stroke-width="2" fill="#EAF3FC"/>
+                            <path d="M63 25 h9 l8 8 h-17 z" fill="#CFE3F7"/>
+                            <rect x="14" y="24" width="36" height="3" rx="1.5" fill="#CFE3F7"/>
+                            <circle cx="22" cy="47" r="6" stroke="currentColor" stroke-width="2" fill="#fff"/>
+                            <circle cx="76" cy="47" r="6" stroke="currentColor" stroke-width="2" fill="#fff"/>
+                            <line x1="2" y1="57" x2="108" y2="57" stroke="#D5E0EC" stroke-width="2" stroke-dasharray="5 5"/>
+                        </svg>
+                    </div>
+
+                    <!-- Capacity: weight -->
+                    <div class="mb-3">
+                        <div class="capacity-label">
+                            <span>Капацитет – тегло</span>
+                            <small th:text="${#numbers.formatDecimal(trip.weightUtilizationPercent, 1, 0)} + '% · '
+                                + ${#numbers.formatDecimal(trip.totalWeightKg, 1, 1)} + ' / '
+                                + ${#numbers.formatDecimal(trip.vehicle.maxWeightKg, 1, 1)} + ' кг'"></small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar teal" role="progressbar"
+                                 th:style="'width: ' + ${#numbers.formatDecimal(trip.weightUtilizationPercent, 1, 0)} + '%'"></div>
+                        </div>
+                    </div>
+
+                    <!-- Capacity: volume -->
+                    <div class="mb-3">
+                        <div class="capacity-label">
+                            <span>Капацитет – обем</span>
+                            <small th:text="${#numbers.formatDecimal(trip.volumeUtilizationPercent, 1, 0)} + '% · '
+                                + ${#numbers.formatDecimal(trip.totalVolumeM3, 1, 2)} + ' / '
+                                + ${#numbers.formatDecimal(trip.vehicle.maxVolumeM3, 1, 1)} + ' м³'"></small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar lavender" role="progressbar"
+                                 th:style="'width: ' + ${#numbers.formatDecimal(trip.volumeUtilizationPercent, 1, 0)} + '%'"></div>
+                        </div>
+                    </div>
+
+                    <!-- Info pills -->
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <span class="info-pill"><i class="bi bi-clock"></i>
+                            Продължителност: <span th:text="${trip.durationHours} + ' ч'"></span></span>
+                        <span class="info-pill"><i class="bi bi-box-seam"></i>
+                            Заявки: <span th:text="${trip.shipments.size()}"></span></span>
+                        <span class="info-pill"><i class="bi bi-fuel-pump"></i>
+                            Разход: <span th:text="${trip.vehicle.fuelConsumptionPer100Km} + ' л/100 км'"></span></span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Заявки в курса -->
-        <div class="col-lg-8">
-            <div class="card mb-3">
-                <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-box-seam"></i> Заявки в курса (<span th:text="${trip.shipments.size()}"></span>)</h5></div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                        <tr><th>Товарителница</th><th>Клиент</th><th>Маршрут</th><th>Тегло</th><th>Обем</th><th>Статус</th><th th:if="${trip.status.name() == 'PLANNED'}"></th></tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="s : ${trip.shipments}">
-                            <td><a th:href="@{/shipments/{id}(id=${s.id})}" th:text="${s.waybillNumber}"></a></td>
-                            <td th:text="${s.client != null} ? ${s.client.name} : '-'"></td>
-                            <td><span th:text="${s.originCity}"></span> → <span th:text="${s.destinationCity}"></span></td>
-                            <td th:text="${s.weightKg} + ' кг'"></td>
-                            <td th:text="${s.volumeM3} + ' м³'"></td>
-                            <td><span class="badge bg-secondary" th:text="${s.status.displayName}"></span></td>
-                            <td th:if="${trip.status.name() == 'PLANNED'}">
-                                <form th:action="@{/trips/{id}/shipments/{sid}/remove(id=${trip.id}, sid=${s.id})}" method="post" class="d-inline"
-                                      onsubmit="return confirm('Премахване на заявката от курса?')">
-                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button>
-                                </form>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(trip.shipments)}">
-                            <td colspan="7" class="text-center text-muted py-4">Няма прикачени заявки</td>
-                        </tr>
-                        </tbody>
-                    </table>
+        <!-- ======== Right column: Attached shipments ======== -->
+        <div class="col-lg-7">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h5 class="mb-0">Прикачени заявки</h5>
+                <span class="count-badge" th:text="${trip.shipments.size()}"></span>
+            </div>
+
+            <!-- Shipment cards -->
+            <div th:each="s : ${trip.shipments}" class="card hoverable item-card">
+                <span class="icon-bubble"
+                      th:classappend="${s.status.name() == 'DELIVERED'} ? 'green' :
+                                      (${s.status.name() == 'IN_TRANSIT'} ? 'amber' :
+                                      (${s.status.name() == 'ASSIGNED'} ? 'lavender' : 'blue'))">
+                    <i class="bi bi-box-seam"></i>
+                </span>
+                <div class="flex-grow-1">
+                    <a th:href="@{/shipments/{id}(id=${s.id})}" class="item-title"
+                       th:text="${s.waybillNumber}"></a>
+                    <div class="item-sub">
+                        <span th:text="${s.client != null} ? ${s.client.name} : '-'"></span>
+                        · <span th:text="${s.originCity}"></span>
+                        <i class="bi bi-arrow-right" style="font-size: 0.75rem;"></i>
+                        <span th:text="${s.destinationCity}"></span>
+                    </div>
+                    <div class="item-meta">
+                        <span th:text="${s.weightKg} + ' кг'"></span> ·
+                        <span th:text="${s.volumeM3} + ' м³'"></span> ·
+                        <span th:text="${s.distanceKm} + ' км'"></span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(s.status.name())}"
+                          th:text="${s.status.displayName}"></span>
+                    <form th:if="${trip.status.name() == 'PLANNED'}"
+                          th:action="@{/trips/{id}/shipments/{sid}/remove(id=${trip.id}, sid=${s.id})}"
+                          method="post" onsubmit="return confirm('Премахване на заявката от курса?')">
+                        <button class="btn btn-icon btn-outline-danger" title="Премахни"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                    <a th:href="@{/shipments/{id}(id=${s.id})}" class="chevron text-decoration-none">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
                 </div>
             </div>
 
-            <!-- Добавяне на заявка -->
-            <div class="card" th:if="${trip.status.name() == 'PLANNED'}">
-                <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-plus-circle"></i> Прикачи заявка</h5></div>
+            <div th:if="${#lists.isEmpty(trip.shipments)}" class="card">
+                <div class="empty-state">
+                    <i class="bi bi-box-seam"></i>
+                    <div class="fw-bold">Няма прикачени заявки</div>
+                    <small>Добавете заявки към курса от формата по-долу.</small>
+                </div>
+            </div>
+
+            <!-- Add shipment -->
+            <div class="card mt-3" th:if="${trip.status.name() == 'PLANNED'}">
                 <div class="card-body">
-                    <form th:action="@{/trips/{id}/shipments(id=${trip.id})}" method="post" class="row g-2 align-items-end">
+                    <h6 class="mb-3"><i class="bi bi-plus-circle"></i> Прикачи заявка</h6>
+                    <form th:if="${!#lists.isEmpty(availableShipments)}"
+                          th:action="@{/trips/{id}/shipments(id=${trip.id})}" method="post"
+                          class="row g-2 align-items-end">
                         <div class="col-md-9">
                             <label class="form-label">Нова заявка (неразпределена)</label>
                             <select name="shipmentId" class="form-select" required>
@@ -117,8 +201,8 @@
                             <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Прикачи</button>
                         </div>
                     </form>
-                    <div class="form-text mt-2" th:if="${#lists.isEmpty(availableShipments)}">
-                        Няма налични неразпределени заявки.
+                    <div th:if="${#lists.isEmpty(availableShipments)}" class="text-soft" style="font-size: 0.9rem;">
+                        Няма налични неразпределени заявки в момента.
                     </div>
                 </div>
             </div>

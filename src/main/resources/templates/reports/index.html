@@ -2,29 +2,33 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Справки')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container py-4">
+<main class="container-fluid px-4 py-4" style="max-width: 1000px;">
     <div class="page-header">
-        <h1><i class="bi bi-bar-chart"></i> Справки</h1>
+        <h1><i class="bi bi-bar-chart text-soft"></i> Справки</h1>
     </div>
 
     <div class="row g-4">
         <div class="col-md-6">
-            <div class="card h-100 text-center p-4">
-                <div class="display-4 text-primary mb-3"><i class="bi bi-truck-front"></i></div>
-                <h4>Натовареност на автопарка</h4>
-                <p class="text-muted">Процент заетост по тегло и обем за всяко превозно средство от активните курсове.</p>
-                <a th:href="@{/reports/fleet}" class="btn btn-primary mt-2"><i class="bi bi-eye"></i> Виж справката</a>
+            <div class="card hoverable h-100">
+                <div class="card-body text-center p-4">
+                    <span class="icon-bubble lg blue mb-3"><i class="bi bi-truck-front"></i></span>
+                    <h4 class="mt-2">Натовареност на автопарка</h4>
+                    <p class="text-soft">Процент заетост по тегло и обем за всяко превозно средство от активните курсове.</p>
+                    <a th:href="@{/reports/fleet}" class="btn btn-primary mt-2"><i class="bi bi-eye"></i> Виж справката</a>
+                </div>
             </div>
         </div>
         <div class="col-md-6">
-            <div class="card h-100 text-center p-4">
-                <div class="display-4 text-success mb-3"><i class="bi bi-cash-stack"></i></div>
-                <h4>Приходи по клиент</h4>
-                <p class="text-muted">Сума на доставените заявки и общи приходи за всеки клиент.</p>
-                <a th:href="@{/reports/revenue}" class="btn btn-success mt-2"><i class="bi bi-eye"></i> Виж справката</a>
+            <div class="card hoverable h-100">
+                <div class="card-body text-center p-4">
+                    <span class="icon-bubble lg green mb-3"><i class="bi bi-cash-stack"></i></span>
+                    <h4 class="mt-2">Приходи по клиент</h4>
+                    <p class="text-soft">Сума на доставените заявки и общи приходи за всеки клиент.</p>
+                    <a th:href="@{/reports/revenue}" class="btn btn-primary mt-2"><i class="bi bi-eye"></i> Виж справката</a>
+                </div>
             </div>
         </div>
     </div>

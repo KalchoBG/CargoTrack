@@ -93,4 +93,12 @@ public class Trip {
         }
         return getTotalVolumeM3() / vehicle.getMaxVolumeM3() * 100.0;
     }
+
+    /** Продължителност на курса в часове (между тръгване и очаквано пристигане). */
+    public long getDurationHours() {
+        if (departureDate == null || expectedArrival == null) {
+            return 0;
+        }
+        return java.time.Duration.between(departureDate, expectedArrival).toHours();
+    }
 }

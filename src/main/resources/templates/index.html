@@ -2,108 +2,118 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Табло')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container-fluid py-4">
+<main class="container-fluid px-4 py-4">
     <div class="page-header">
-        <h1><i class="bi bi-speedometer2"></i> Табло</h1>
+        <h1><i class="bi bi-grid text-soft"></i> Табло</h1>
+        <div class="d-flex gap-2">
+            <a th:href="@{/shipments/new}" class="btn btn-outline-primary"><i class="bi bi-plus-lg"></i> Нова заявка</a>
+            <a th:href="@{/trips/new}" class="btn btn-primary"><i class="bi bi-map"></i> Нов курс</a>
+        </div>
     </div>
 
-    <!-- Статистически карти -->
+    <!-- Stat cards -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card stat-card h-100">
-                <div class="stat-icon text-primary"><i class="bi bi-box-seam"></i></div>
-                <div class="stat-value" th:text="${stats.totalShipments}">0</div>
-                <div class="stat-label">Общо заявки</div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card hoverable stat-card h-100">
+                <span class="icon-bubble blue"><i class="bi bi-box-seam"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalShipments}">0</div>
+                    <div class="stat-label">Общо заявки</div>
+                </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card stat-card h-100">
-                <div class="stat-icon text-info"><i class="bi bi-plus-circle"></i></div>
-                <div class="stat-value" th:text="${stats.newShipments}">0</div>
-                <div class="stat-label">Нови</div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card hoverable stat-card h-100">
+                <span class="icon-bubble lavender"><i class="bi bi-plus-circle"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.newShipments}">0</div>
+                    <div class="stat-label">Нови</div>
+                </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card stat-card h-100">
-                <div class="stat-icon text-warning"><i class="bi bi-truck"></i></div>
-                <div class="stat-value" th:text="${stats.inTransit}">0</div>
-                <div class="stat-label">В транзит</div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card hoverable stat-card h-100">
+                <span class="icon-bubble amber"><i class="bi bi-truck"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.inTransit}">0</div>
+                    <div class="stat-label">В транзит</div>
+                </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card stat-card h-100">
-                <div class="stat-icon text-success"><i class="bi bi-check-circle"></i></div>
-                <div class="stat-value" th:text="${stats.delivered}">0</div>
-                <div class="stat-label">Доставени</div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card hoverable stat-card h-100">
+                <span class="icon-bubble green"><i class="bi bi-check-circle"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.delivered}">0</div>
+                    <div class="stat-label">Доставени</div>
+                </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card stat-card h-100">
-                <div class="stat-icon text-danger"><i class="bi bi-map"></i></div>
-                <div class="stat-value" th:text="${stats.activeTrips}">0</div>
-                <div class="stat-label">Активни курсове</div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card hoverable stat-card h-100">
+                <span class="icon-bubble teal"><i class="bi bi-map"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.activeTrips}">0</div>
+                    <div class="stat-label">Активни курсове</div>
+                </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card stat-card h-100">
-                <div class="stat-icon text-success"><i class="bi bi-cash-stack"></i></div>
-                <div class="stat-value" th:text="${#numbers.formatDecimal(stats.totalRevenue, 1, 2)} + ' лв'">0 лв</div>
-                <div class="stat-label">Приходи</div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card hoverable stat-card h-100">
+                <span class="icon-bubble green"><i class="bi bi-cash-stack"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(stats.totalRevenue, 1, 2)}">0</div>
+                    <div class="stat-label">Приходи (лв)</div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Натовареност на автопарка -->
+    <!-- Fleet utilization -->
     <div class="card">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0"><i class="bi bi-truck-front"></i> Натовареност на автопарка</h5>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5><i class="bi bi-truck-front text-soft"></i> Натовареност на автопарка</h5>
             <a th:href="@{/reports/fleet}" class="btn btn-sm btn-outline-primary">Пълна справка</a>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
-                    <tr>
-                        <th>Рег. номер</th>
-                        <th>Заетост по тегло</th>
-                        <th>Заетост по обем</th>
-                        <th>Активни курсове</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="row : ${fleet}">
-                        <td class="fw-semibold" th:text="${row.registrationNumber}"></td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2 utilization-bar">
-                                <div class="progress flex-grow-1">
-                                    <div class="progress-bar" role="progressbar"
-                                         th:style="'width: ' + ${#numbers.formatDecimal(row.weightPercent, 1, 0)} + '%'"
-                                         th:classappend="${row.weightPercent > 90} ? 'bg-danger' : (${row.weightPercent > 70} ? 'bg-warning' : 'bg-success')">
-                                    </div>
-                                </div>
-                                <small th:text="${#numbers.formatDecimal(row.weightPercent, 1, 1)} + '%'"></small>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2 utilization-bar">
-                                <div class="progress flex-grow-1">
-                                    <div class="progress-bar bg-info" role="progressbar"
-                                         th:style="'width: ' + ${#numbers.formatDecimal(row.volumePercent, 1, 0)} + '%'">
-                                    </div>
-                                </div>
-                                <small th:text="${#numbers.formatDecimal(row.volumePercent, 1, 1)} + '%'"></small>
-                            </div>
-                        </td>
-                        <td><span class="badge bg-secondary" th:text="${row.activeTrips}"></span></td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(fleet)}">
-                        <td colspan="4" class="text-center text-muted py-4">Няма превозни средства</td>
-                    </tr>
-                    </tbody>
-                </table>
+        <div class="card-body">
+            <div th:each="row : ${fleet}" class="row align-items-center py-2" style="border-bottom: 1px solid var(--border);">
+                <div class="col-md-2">
+                    <span class="fw-bold text-navy" th:text="${row.registrationNumber}"></span>
+                    <div class="item-meta">
+                        <span class="count-badge" th:text="${row.activeTrips}"></span> активни курса
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="capacity-label">
+                        <span style="font-size: 0.82rem;">Тегло</span>
+                        <small th:text="${#numbers.formatDecimal(row.usedWeightKg, 1, 0)} + ' / '
+                            + ${#numbers.formatDecimal(row.maxWeightKg, 1, 0)} + ' кг · '
+                            + ${#numbers.formatDecimal(row.weightPercent, 1, 1)} + '%'"></small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar teal" role="progressbar"
+                             th:style="'width: ' + ${#numbers.formatDecimal(row.weightPercent, 1, 0)} + '%'"></div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="capacity-label">
+                        <span style="font-size: 0.82rem;">Обем</span>
+                        <small th:text="${#numbers.formatDecimal(row.usedVolumeM3, 1, 1)} + ' / '
+                            + ${#numbers.formatDecimal(row.maxVolumeM3, 1, 1)} + ' м³ · '
+                            + ${#numbers.formatDecimal(row.volumePercent, 1, 1)} + '%'"></small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar lavender" role="progressbar"
+                             th:style="'width: ' + ${#numbers.formatDecimal(row.volumePercent, 1, 0)} + '%'"></div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(fleet)}" class="empty-state">
+                <i class="bi bi-truck-front"></i>
+                <div class="fw-bold">Няма превозни средства</div>
             </div>
         </div>
     </div>

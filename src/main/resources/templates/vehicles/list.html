@@ -2,18 +2,18 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Превозни средства')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container-fluid py-4">
+<main class="container-fluid px-4 py-4">
     <div class="page-header">
-        <h1><i class="bi bi-truck-front"></i> Превозни средства</h1>
+        <h1><i class="bi bi-truck-front text-soft"></i> Превозни средства</h1>
         <a th:href="@{/vehicles/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ново ПС</a>
     </div>
 
-    <div class="card">
+    <div class="card table-card">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                 <tr>
                     <th>ID</th>
@@ -28,25 +28,35 @@
                 <tbody>
                 <tr th:each="v : ${vehicles}">
                     <td th:text="${v.id}"></td>
-                    <td class="fw-semibold" th:text="${v.registrationNumber}"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="icon-bubble blue" style="width: 38px; height: 38px; font-size: 1rem; border-radius: 10px;">
+                                <i class="bi bi-truck-front"></i></span>
+                            <span class="fw-bold text-navy" th:text="${v.registrationNumber}"></span>
+                        </div>
+                    </td>
                     <td th:text="${v.maxWeightKg} + ' кг'"></td>
                     <td th:text="${v.maxVolumeM3} + ' м³'"></td>
                     <td th:text="${v.fuelConsumptionPer100Km}"></td>
                     <td>
-                        <span class="badge badge-status"
-                              th:classappend="${v.status.name() == 'AVAILABLE'} ? 'bg-success' : (${v.status.name() == 'ON_TRIP'} ? 'bg-warning text-dark' : (${v.status.name() == 'IN_REPAIR'} ? 'bg-danger' : 'bg-secondary'))"
+                        <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(v.status.name())}"
                               th:text="${v.status.displayName}"></span>
                     </td>
-                    <td class="text-end">
-                        <a th:href="@{/vehicles/{id}/edit(id=${v.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/vehicles/{id}/edit(id=${v.id})}" class="btn btn-icon btn-outline-primary"><i class="bi bi-pencil"></i></a>
                         <form th:action="@{/vehicles/{id}/delete(id=${v.id})}" method="post" class="d-inline"
                               onsubmit="return confirm('Сигурни ли сте, че искате да изтриете това ПС?')">
-                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-icon btn-outline-danger"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(vehicles)}">
-                    <td colspan="7" class="text-center text-muted py-4">Няма превозни средства</td>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="bi bi-truck-front"></i>
+                            <div class="fw-bold">Няма превозни средства</div>
+                        </div>
+                    </td>
                 </tr>
                 </tbody>
             </table>

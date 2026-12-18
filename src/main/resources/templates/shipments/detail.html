@@ -2,69 +2,101 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Заявка ' + ${shipment.waybillNumber})}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container py-4" style="max-width: 900px;">
+<main class="container-fluid px-4 py-4" style="max-width: 1100px;">
     <div class="page-header">
-        <h1><i class="bi bi-box-seam"></i> Заявка <span th:text="${shipment.waybillNumber}"></span></h1>
-        <a th:href="@{/shipments}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <a th:href="@{/shipments}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Към заявките</a>
+            <div class="breadcrumb-soft">
+                <a th:href="@{/shipments}">Заявки</a>
+                <span class="sep"><i class="bi bi-chevron-right" style="font-size: 0.8rem;"></i></span>
+                <span th:text="${shipment.waybillNumber}"></span>
+            </div>
+            <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(shipment.status.name())}"
+                  th:text="${shipment.status.displayName}"></span>
+        </div>
     </div>
 
-    <div class="row g-3">
-        <!-- Основна информация -->
+    <div class="row g-4">
+        <!-- Info -->
         <div class="col-md-7">
             <div class="card h-100">
-                <div class="card-header bg-white"><h5 class="mb-0">Информация</h5></div>
+                <div class="card-header"><h5><i class="bi bi-box-seam text-soft"></i> Информация</h5></div>
                 <div class="card-body">
-                    <table class="table table-borderless">
-                        <tr><th class="text-muted" style="width: 40%;">Клиент</th><td th:text="${shipment.client != null} ? ${shipment.client.name} : '-'"></td></tr>
-                        <tr><th class="text-muted">Маршрут</th><td><span th:text="${shipment.originCity}"></span> → <span th:text="${shipment.destinationCity}"></span></td></tr>
-                        <tr><th class="text-muted">Разстояние</th><td th:text="${shipment.distanceKm} + ' км'"></td></tr>
-                        <tr><th class="text-muted">Тегло</th><td th:text="${shipment.weightKg} + ' кг'"></td></tr>
-                        <tr><th class="text-muted">Обем</th><td th:text="${shipment.volumeM3} + ' м³'"></td></tr>
-                        <tr><th class="text-muted">Базова цена</th><td th:text="${shipment.basePricePerKm} + ' лв/км'"></td></tr>
-                        <tr><th class="text-muted">Създадена на</th><td th:text="${#temporals.format(shipment.createdAt, 'dd.MM.yyyy HH:mm')}"></td></tr>
-                        <tr>
-                            <th class="text-muted">Статус</th>
-                            <td>
-                                <span class="badge badge-status"
-                                      th:classappend="${shipment.status.name() == 'NEW'} ? 'bg-info' : (${shipment.status.name() == 'ASSIGNED'} ? 'bg-primary' : (${shipment.status.name() == 'IN_TRANSIT'} ? 'bg-warning text-dark' : (${shipment.status.name() == 'DELIVERED'} ? 'bg-success' : 'bg-danger')))"
-                                      th:text="${shipment.status.displayName}"></span>
-                            </td>
-                        </tr>
+                    <!-- Route visual -->
+                    <div class="route-visual mb-4">
+                        <div class="route-point">
+                            <span class="dot"></span>
+                            <small>От град</small>
+                            <strong th:text="${shipment.originCity}"></strong>
+                        </div>
+                        <div class="route-line">
+                            <span class="truck-on-route"><i class="bi bi-truck"></i></span>
+                        </div>
+                        <div class="route-point">
+                            <span class="dot"></span>
+                            <small>До град</small>
+                            <strong th:text="${shipment.destinationCity}"></strong>
+                        </div>
+                    </div>
+
+                    <table class="table">
+                        <tr><th class="text-soft" style="width: 40%; border: none;">Клиент</th>
+                            <td class="fw-bold text-navy" th:text="${shipment.client != null} ? ${shipment.client.name} : '-'"></td></tr>
+                        <tr><th class="text-soft" style="border: none;">Разстояние</th><td th:text="${shipment.distanceKm} + ' км'"></td></tr>
+                        <tr><th class="text-soft" style="border: none;">Тегло</th><td th:text="${shipment.weightKg} + ' кг'"></td></tr>
+                        <tr><th class="text-soft" style="border: none;">Обем</th><td th:text="${shipment.volumeM3} + ' м³'"></td></tr>
+                        <tr><th class="text-soft" style="border: none;">Базова цена</th><td th:text="${shipment.basePricePerKm} + ' лв/км'"></td></tr>
+                        <tr><th class="text-soft" style="border: none;">Създадена на</th>
+                            <td th:text="${#temporals.format(shipment.createdAt, 'dd.MM.yyyy HH:mm')}"></td></tr>
                         <tr th:if="${shipment.trip != null}">
-                            <th class="text-muted">Курс</th>
-                            <td><a th:href="@{/trips/{id}(id=${shipment.trip.id})}" th:text="'Курс #' + ${shipment.trip.id}"></a></td>
+                            <th class="text-soft" style="border: none;">Курс</th>
+                            <td><a th:href="@{/trips/{id}(id=${shipment.trip.id})}"
+                                   th:text="'Курс #' + ${shipment.trip.id}"></a></td>
                         </tr>
                     </table>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <span class="info-pill"><i class="bi bi-rulers"></i>
+                            <span th:text="${shipment.distanceKm} + ' км'"></span></span>
+                        <span class="info-pill"><i class="bi bi-box-seam"></i>
+                            <span th:text="${shipment.weightKg} + ' кг / ' + ${shipment.volumeM3} + ' м³'"></span></span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Калкулация на цена -->
+        <!-- Price breakdown -->
         <div class="col-md-5">
             <div class="card h-100">
-                <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-calculator"></i> Калкулация на цена</h5></div>
+                <div class="card-header"><h5><i class="bi bi-calculator text-soft"></i> Калкулация на цена</h5></div>
                 <div class="card-body">
-                    <table class="table table-borderless">
-                        <tr>
-                            <td>Базова цена <small class="text-muted" th:text="'(' + ${shipment.distanceKm} + ' км × ' + ${shipment.basePricePerKm} + ' лв/км)'"></small></td>
-                            <td class="text-end" th:text="${#numbers.formatDecimal(breakdown.basePrice, 1, 2)} + ' лв'"></td>
-                        </tr>
-                        <tr>
-                            <td>Надценка за тегло <small class="text-muted">(над 1000 кг)</small></td>
-                            <td class="text-end" th:text="${#numbers.formatDecimal(breakdown.weightSurcharge, 1, 2)} + ' лв'"></td>
-                        </tr>
-                        <tr th:if="${breakdown.discount > 0}">
-                            <td class="text-success">Отстъпка лоялен клиент (10%)</td>
-                            <td class="text-end text-success" th:text="'-' + ${#numbers.formatDecimal(breakdown.discount, 1, 2)} + ' лв'"></td>
-                        </tr>
-                        <tr class="border-top">
-                            <th class="fs-5">Общо</th>
-                            <th class="text-end fs-5 text-primary" th:text="${#numbers.formatDecimal(breakdown.total, 1, 2)} + ' лв'"></th>
-                        </tr>
-                    </table>
+                    <div class="d-flex justify-content-between py-2" style="border-bottom: 1px solid var(--border);">
+                        <span>Базова цена
+                            <small class="text-soft d-block"
+                                   th:text="${shipment.distanceKm} + ' км × ' + ${shipment.basePricePerKm} + ' лв/км'"></small>
+                        </span>
+                        <span class="fw-bold text-navy" th:text="${#numbers.formatDecimal(breakdown.basePrice, 1, 2)} + ' лв'"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2" style="border-bottom: 1px solid var(--border);">
+                        <span>Надценка за тегло
+                            <small class="text-soft d-block">над 1000 кг</small>
+                        </span>
+                        <span class="fw-bold text-navy" th:text="${#numbers.formatDecimal(breakdown.weightSurcharge, 1, 2)} + ' лв'"></span>
+                    </div>
+                    <div th:if="${breakdown.discount > 0}" class="d-flex justify-content-between py-2"
+                         style="border-bottom: 1px solid var(--border);">
+                        <span style="color: var(--green);">Отстъпка лоялен клиент (10%)</span>
+                        <span class="fw-bold" style="color: var(--green);"
+                              th:text="'-' + ${#numbers.formatDecimal(breakdown.discount, 1, 2)} + ' лв'"></span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3">
+                        <span class="fs-5 fw-bold text-navy">Общо</span>
+                        <span class="fs-4 fw-bold" style="color: var(--teal-dark);"
+                              th:text="${#numbers.formatDecimal(breakdown.total, 1, 2)} + ' лв'"></span>
+                    </div>
                 </div>
             </div>
         </div>

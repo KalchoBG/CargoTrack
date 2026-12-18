@@ -2,16 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Курсове')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container-fluid py-4">
+<main class="container-fluid px-4 py-4">
     <div class="page-header">
-        <h1><i class="bi bi-map"></i> Курсове</h1>
+        <h1><i class="bi bi-map text-soft"></i> Курсове</h1>
         <a th:href="@{/trips/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Нов курс</a>
     </div>
 
-    <div class="card mb-3">
+    <!-- Filter -->
+    <div class="card mb-4">
         <div class="card-body">
             <form th:action="@{/trips}" method="get" class="row g-2 align-items-end">
                 <div class="col-md-3">
@@ -22,57 +23,61 @@
                                 th:selected="${status != null and status == s}"></option>
                     </select>
                 </div>
-                <div class="col-md-auto">
-                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Филтрирай</button>
-                    <a th:href="@{/trips}" class="btn btn-outline-secondary">Изчисти</a>
+                <div class="col-md-auto d-flex gap-2">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Филтрирай</button>
+                    <a th:href="@{/trips}" class="btn btn-soft" title="Изчисти"><i class="bi bi-x-lg"></i></a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead>
-                <tr>
-                    <th>№</th>
-                    <th>Превозно средство</th>
-                    <th>Шофьор</th>
-                    <th>Тръгване</th>
-                    <th>Пристигане</th>
-                    <th>Заявки</th>
-                    <th>Натоварване</th>
-                    <th>Статус</th>
-                    <th class="text-end">Действия</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="t : ${trips}">
-                    <td>
-                        <a th:href="@{/trips/{id}(id=${t.id})}" class="fw-semibold text-decoration-none" th:text="'#' + ${t.id}"></a>
-                    </td>
-                    <td th:text="${t.vehicle != null} ? ${t.vehicle.registrationNumber} : '-'"></td>
-                    <td th:text="${t.driver != null} ? ${t.driver.fullName} : '-'"></td>
-                    <td th:text="${#temporals.format(t.departureDate, 'dd.MM.yyyy HH:mm')}"></td>
-                    <td th:text="${#temporals.format(t.expectedArrival, 'dd.MM.yyyy HH:mm')}"></td>
-                    <td><span class="badge bg-secondary" th:text="${t.shipments.size()}"></span></td>
-                    <td>
-                        <small th:text="${#numbers.formatDecimal(t.totalWeightKg, 1, 1)} + ' / ' + ${t.vehicle != null} ? ${t.vehicle.maxWeightKg} : 0 + ' кг'"></small>
-                    </td>
-                    <td>
-                        <span class="badge badge-status"
-                              th:classappend="${t.status.name() == 'PLANNED'} ? 'bg-info' : (${t.status.name() == 'ACTIVE'} ? 'bg-warning text-dark' : (${t.status.name() == 'COMPLETED'} ? 'bg-success' : 'bg-danger'))"
-                              th:text="${t.status.displayName}"></span>
-                    </td>
-                    <td class="text-end">
-                        <a th:href="@{/trips/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Детайли</a>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(trips)}">
-                    <td colspan="9" class="text-center text-muted py-4">Няма намерени курсове</td>
-                </tr>
-                </tbody>
-            </table>
+    <!-- Trip cards -->
+    <div class="row">
+        <div class="col-lg-6" th:each="t : ${trips}">
+            <div class="card hoverable item-card">
+                <span class="icon-bubble"
+                      th:classappend="${t.status.name() == 'COMPLETED'} ? 'green' :
+                                      (${t.status.name() == 'ACTIVE'} ? 'amber' :
+                                      (${t.status.name() == 'CANCELLED'} ? 'red' : 'blue'))">
+                    <i class="bi bi-map"></i>
+                </span>
+                <div class="flex-grow-1">
+                    <a th:href="@{/trips/{id}(id=${t.id})}" class="item-title">Курс #<span th:text="${t.id}"></span></a>
+                    <div class="item-sub">
+                        <i class="bi bi-truck-front"></i> <span th:text="${t.vehicle != null} ? ${t.vehicle.registrationNumber} : '-'"></span>
+                        · <i class="bi bi-person"></i> <span th:text="${t.driver != null} ? ${t.driver.fullName} : '-'"></span>
+                    </div>
+                    <div class="item-meta">
+                        <i class="bi bi-calendar"></i>
+                        <span th:text="${#temporals.format(t.departureDate, 'dd.MM.yyyy HH:mm')}"></span>
+                        <i class="bi bi-arrow-right" style="font-size: 0.7rem;"></i>
+                        <span th:text="${#temporals.format(t.expectedArrival, 'dd.MM.yyyy HH:mm')}"></span>
+                        · <span th:text="${t.shipments.size()} + ' заявки'"></span>
+                    </div>
+                    <div class="mt-2" style="max-width: 260px;">
+                        <div class="progress" style="height: 7px;">
+                            <div class="progress-bar teal" role="progressbar"
+                                 th:style="'width: ' + ${#numbers.formatDecimal(t.weightUtilizationPercent, 1, 0)} + '%'"></div>
+                        </div>
+                        <div class="item-meta mt-1"
+                             th:text="'Натоварване: ' + ${#numbers.formatDecimal(t.weightUtilizationPercent, 1, 0)} + '%'"></div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-end gap-2">
+                    <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(t.status.name())}"
+                          th:text="${t.status.displayName}"></span>
+                    <a th:href="@{/trips/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">
+                        Детайли <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(trips)}" class="card">
+        <div class="empty-state">
+            <i class="bi bi-map"></i>
+            <div class="fw-bold">Няма намерени курсове</div>
+            <small>Създайте нов курс, за да разпределите заявки.</small>
         </div>
     </div>
 </main>

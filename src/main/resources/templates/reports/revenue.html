@@ -2,21 +2,21 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Приходи по клиент')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<header th:replace="~{fragments/layout :: navbar}"></header>
 <div th:replace="~{fragments/layout :: alerts}"></div>
 
-<main class="container-fluid py-4">
+<main class="container-fluid px-4 py-4" style="max-width: 900px;">
     <div class="page-header">
-        <h1><i class="bi bi-cash-stack"></i> Приходи по клиент</h1>
-        <div>
+        <h1><i class="bi bi-cash-stack text-soft"></i> Приходи по клиент</h1>
+        <div class="d-flex gap-2">
             <a th:href="@{/reports/revenue/export}" class="btn btn-outline-success"><i class="bi bi-file-earmark-spreadsheet"></i> Експорт CSV</a>
-            <a th:href="@{/reports}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+            <a th:href="@{/reports}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Назад</a>
         </div>
     </div>
 
-    <div class="card">
+    <div class="card table-card">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                 <tr>
                     <th>#</th>
@@ -28,19 +28,31 @@
                 <tbody>
                 <tr th:each="r, iter : ${rows}">
                     <td th:text="${iter.index + 1}"></td>
-                    <td class="fw-semibold" th:text="${r.clientName}"></td>
-                    <td><span class="badge bg-primary" th:text="${r.deliveredCount}"></span></td>
-                    <td class="text-end fw-semibold text-success" th:text="${#numbers.formatDecimal(r.totalRevenue, 1, 2)} + ' лв'"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-circle" th:text="${#strings.substring(r.clientName, 0, 1)}"></span>
+                            <span class="fw-bold text-navy" th:text="${r.clientName}"></span>
+                        </div>
+                    </td>
+                    <td><span class="count-badge" th:text="${r.deliveredCount}"></span></td>
+                    <td class="text-end fw-bold" style="color: var(--teal-dark);"
+                        th:text="${#numbers.formatDecimal(r.totalRevenue, 1, 2)} + ' лв'"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(rows)}">
-                    <td colspan="4" class="text-center text-muted py-4">Няма доставени заявки</td>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="bi bi-cash-stack"></i>
+                            <div class="fw-bold">Няма доставени заявки</div>
+                        </div>
+                    </td>
                 </tr>
                 </tbody>
                 <tfoot th:if="${!#lists.isEmpty(rows)}">
-                <tr class="table-light fw-bold">
-                    <td colspan="2">ОБЩО</td>
-                    <td th:text="${#aggregates.sum(rows.![deliveredCount])}"></td>
-                    <td class="text-end text-success" th:text="${#numbers.formatDecimal(#aggregates.sum(rows.![totalRevenue]), 1, 2)} + ' лв'"></td>
+                <tr style="background: var(--gray-soft);">
+                    <td colspan="2" class="fw-bold text-navy" style="padding: 1rem;">ОБЩО</td>
+                    <td style="padding: 1rem;"><span class="count-badge" th:text="${#aggregates.sum(rows.![deliveredCount])}"></span></td>
+                    <td class="text-end fw-bold" style="color: var(--teal-dark); padding: 1rem;"
+                        th:text="${#numbers.formatDecimal(#aggregates.sum(rows.![totalRevenue]), 1, 2)} + ' лв'"></td>
                 </tr>
                 </tfoot>
             </table>
