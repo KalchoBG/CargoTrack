@@ -19,6 +19,8 @@
 
     <properties>
         <java.version>21</java.version>
+        <!-- Lombok 1.18.48 – поддържа Java 25 (нужно за VS Code JDT LS, който работи на Java 25) -->
+        <lombok.version>1.18.48</lombok.version>
     </properties>
 
     <dependencies>
